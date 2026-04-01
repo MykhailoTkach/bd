@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>СППР — Вибір банку для депозиту</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- TOPBAR -->
+    <div class="bar">
+      <div class="brand">
+        <div class="logo">DSS</div>
+        <div>
+          <div class="brand-t">DepositSelect</div>
+          <div class="brand-s">СППР / BANK DEPOSIT ANALYSIS</div>
+        </div>
+      </div>
+      <div class="ticker">
+        <div class="ti">
+          <span class="ti-l">Банки</span> <span class="ti-v" id="t-alt">—</span>
+        </div>
+        <div class="ti">
+          <span class="ti-l">Критерії</span>
+          <span class="ti-v" id="t-crit">—</span>
+        </div>
+        <div class="ti">
+          <span class="ti-l">Оцінок</span>
+          <span class="ti-v" id="t-eval">—</span>
+        </div>
+        <div class="ti">
+          <span class="ti-l">Методи</span>
+          <span class="ti-v" style="color: var(--gold2)">SAW · TOPSIS</span>
+        </div>
+      </div>
+      <div class="db">
+        <div class="dot wait" id="db-dot"></div>
+        <span class="db-l" id="db-l">MySQL...</span>
+      </div>
+      <div class="clk" id="clk">--:--:--</div>
+    </div>
+
+    <div class="wrap">
+      <div class="con">
+        <!-- KPI -->
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kl">Банки / Альтернативи</div>
+            <div class="kv" id="k-alt">—</div>
+            <div class="ks">candidates for deposit</div>
+          </div>
+          <div class="kpi">
+            <div class="kl">Критерії оцінювання</div>
+            <div class="kv" id="k-crit">—</div>
+            <div class="ks">evaluation factors</div>
+          </div>
+          <div class="kpi">
+            <div class="kl">Заповнених оцінок</div>
+            <div class="kv" id="k-eval">—</div>
+            <div class="ks" id="k-sub">of — cells</div>
+          </div>
+          <div class="kpi">
+            <div class="kl">Аналітичні методи</div>
+            <div
+              class="kv"
+              style="
+                font-size: 1rem;
+                color: var(--gold2);
+                margin-top: 0.4rem;
+                line-height: 1.3;
+              "
+            >
+              SAW<br />TOPSIS
+            </div>
+            <div class="ks" style="color: var(--g2)">реалізовано ✓</div>
+          </div>
+        </div>
+
+        <!-- NAV -->
+        <div class="nav">
+          <button class="nb on" id="nb-banks" onclick="go('banks')">
+            <div class="nd"></div>
+            BANKS
+          </button>
+          <button class="nb" id="nb-criteria" onclick="go('criteria')">
+            <div class="nd"></div>
+            CRITERIA
+          </button>
+          <button class="nb" id="nb-matrix" onclick="go('matrix')">
+            <div class="nd"></div>
+            MATRIX
+          </button>
+          <button class="nb" id="nb-analytics" onclick="go('analytics')">
+            <div class="nd"></div>
+            ANALYTICS ✦
+          </button>
+        </div>
+
+        <!-- BANKS -->
+        <div id="pane-banks">
+          <div class="sh">
+            <span class="sn">01 / ALTERNATIVES</span
+            ><span class="st">Банки-кандидати</span>
+            <div class="sl"></div>
+            <button class="btn bgold" onclick="bankModal()">
+              ＋ Додати банк
+            </button>
+          </div>
+          <div class="panel">
+            <div class="pbar">
+              <span class="plbl">BANK ALTERNATIVES</span
+              ><span class="pmeta">MySQL · alternative</span>
+            </div>
+            <div id="bank-wrap">
+              <div class="empty">
+                <div class="spin"></div>
+                <div>Завантаження...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CRITERIA -->
+        <div id="pane-criteria" style="display: none">
+          <div class="sh">
+            <span class="sn">02 / CRITERIA</span
+            ><span class="st">Критерії оцінювання</span>
+            <div class="sl"></div>
+            <button class="btn bgold" onclick="critModal()">
+              ＋ Додати критерій
+            </button>
+          </div>
+          <div class="panel">
+            <div class="pbar">
+              <span class="plbl">EVALUATION CRITERIA</span
+              ><span class="pmeta">MySQL · criterion</span>
+            </div>
+            <div id="crit-wrap">
+              <div class="empty">
+                <div class="spin"></div>
+                <div>Завантаження...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MATRIX -->
+        <div id="pane-matrix" style="display: none">
+          <div class="sh">
+            <span class="sn">03 / MATRIX</span
+            ><span class="st">Матриця оцінювання</span>
+            <div class="sl"></div>
+            <button class="btn bgold" id="save-btn" onclick="saveMatrix()">
+              ▶ Зберегти матрицю
+            </button>
+          </div>
+          <div class="panel">
+            <div class="pbar">
+              <span class="plbl">EVALUATION MATRIX</span
+              ><span class="pmeta">MySQL · evaluation</span>
+            </div>
+            <div style="padding: 1.25rem"><div id="matrix-area"></div></div>
+          </div>
+        </div>
+
+        <!-- ANALYTICS -->
+        <div id="pane-analytics" style="display: none">
+          <div class="sh">
+            <span class="sn">04 / ANALYTICS</span
+            ><span class="st">Аналітичний блок</span>
+            <div class="sl"></div>
+            <span
+              style="
+                font-family: var(--mono);
+                font-size: 0.68rem;
+                color: var(--g2);
+              "
+              >SAW · TOPSIS · Ваги · Ранжування · Візуалізація</span
+            >
+          </div>
+
+          <!-- двоколонковий layout: config | results -->
+          <div class="a-layout">
+            <!-- ліва колонка: налаштування (рендериться динамічно) -->
+            <!-- права колонка: результати -->
+            <div id="analytics-body" style="grid-column: 1/-1">
+              <div class="empty">
+                <div class="spin"></div>
+                <div>Завантаження...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL -->
+    <div
+      class="overlay"
+      id="overlay"
+      style="display: none"
+      onclick="event.target === this && closeModal()"
+    >
+      <div class="modal">
+        <div class="mtitle" id="mtitle">—</div>
+        <div id="mbody"></div>
+      </div>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+
+    <script src="js/analytics.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
