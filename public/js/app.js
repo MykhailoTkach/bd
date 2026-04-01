@@ -1,8 +1,6 @@
-/* ════════════════════════════════════════════════════════════
-   app.js — головний модуль
-   ════════════════════════════════════════════════════════════ */
+/* app.js — головний модуль */
 
-// ── API ───────────────────────────────────────────────────
+//  API
 const api = {
   async req(method, url, body) {
     let res;
@@ -27,7 +25,7 @@ const api = {
   del: (u) => api.req("DELETE", u),
 };
 
-// ── Services ──────────────────────────────────────────────
+//  Services
 const svc = {
   alts: {
     all: () => api.get("/api/alternatives"),
@@ -55,7 +53,7 @@ const svc = {
   },
 };
 
-// ── Helpers ───────────────────────────────────────────────
+//  Helpers
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
   String(s)
@@ -105,7 +103,7 @@ async function refreshStats() {
   } catch {}
 }
 
-// ── Tabs ──────────────────────────────────────────────────
+//  Tabs
 const TABS = ["banks", "criteria", "matrix", "analytics"];
 function go(tab) {
   TABS.forEach((t) => {
@@ -116,7 +114,7 @@ function go(tab) {
   if (tab === "analytics") renderAnalytics();
 }
 
-// ── Modal ─────────────────────────────────────────────────
+//   Modal
 let _editId = null;
 function closeModal() {
   $("overlay").style.display = "none";
@@ -146,7 +144,7 @@ function renderCards(id, items, buildCard) {
     : `<div class="empty"><div class="eg">—</div><div>Порожньо</div></div>`;
 }
 
-// ── Banks ─────────────────────────────────────────────────
+//  Banks
 async function renderBanks() {
   loading("bank-wrap");
   try {
@@ -215,7 +213,7 @@ async function delBank(id) {
   }
 }
 
-// ── Criteria ──────────────────────────────────────────────
+//  Criteria
 async function renderCriteria() {
   loading("crit-wrap");
   try {
@@ -297,7 +295,7 @@ async function delCrit(id) {
   }
 }
 
-// ── Matrix ────────────────────────────────────────────────
+//  Matrix
 async function renderMatrix() {
   $("matrix-area").innerHTML =
     `<div class="empty"><div class="spin"></div><div>Завантаження...</div></div>`;
@@ -368,9 +366,7 @@ async function saveMatrix() {
   }
 }
 
-// ════════════════════════════════════════════════════════════
-// ── ANALYTICS TAB ────────────────────────────────────────
-// ════════════════════════════════════════════════════════════
+//  ANALYTICS TAB
 
 // Збереження ваг між рендерами
 let _weights = {};
@@ -556,7 +552,7 @@ function updateWeight(id, val, inp) {
   if (el) el.textContent = val;
 }
 
-// ── Init ──────────────────────────────────────────────────
+//  Init
 async function init() {
   setInterval(() => {
     $("clk").textContent = new Date().toTimeString().slice(0, 8);

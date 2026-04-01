@@ -1,13 +1,10 @@
-/* ════════════════════════════════════════════════════════════
-   analytics.js — Аналітичний блок СППР
-   Реалізує: SAW, TOPSIS, нормалізацію, ваги, ранжування
-   ════════════════════════════════════════════════════════════ */
+/* analytics.js — Аналітичний блок СППР
+   Реалізує: SAW, TOPSIS, нормалізацію, ваги, ранжування */
 
 const Analytics = {
-  /* ── Нормалізація матриці (min-max) ───────────────────────
+  /* Нормалізація матриці (min-max) 
      maximize: (x - min) / (max - min)
-     minimize: (max - x) / (max - min)
-  ──────────────────────────────────────────────────────────── */
+     minimize: (max - x) / (max - min) */
   normalize(matrix, crits) {
     // matrix: { altId: { critId: value } }
     const norm = {};
@@ -26,9 +23,8 @@ const Analytics = {
     return norm;
   },
 
-  /* ── SAW — Simple Additive Weighting ─────────────────────
-     Score(i) = Σ w_j * norm(a_i, c_j)
-  ──────────────────────────────────────────────────────────── */
+  /*  SAW — Simple Additive Weighting 
+     Score(i) = Σ w_j * norm(a_i, c_j) */
   saw(alts, crits, matrix, weights) {
     const norm = this.normalize(matrix, crits);
     const totalW = crits.reduce((s, c) => s + (weights[c.id] || 1), 0);
@@ -44,13 +40,12 @@ const Analytics = {
       .sort((a, b) => b.score - a.score);
   },
 
-  /* ── TOPSIS ───────────────────────────────────────────────
+  /* TOPSIS
      1. Нормалізація вектором (x / sqrt(Σx²))
      2. Зважена матриця: v_ij = w_j * r_ij
      3. Ідеальна A+ та анти-ідеальна A- точки
      4. Відстань до A+ та A-
-     5. Відносна близькість: C_i = d- / (d+ + d-)
-  ──────────────────────────────────────────────────────────── */
+     5. Відносна близькість: C_i = d- / (d+ + d-) */
   topsis(alts, crits, matrix, weights) {
     const totalW = crits.reduce((s, c) => s + (weights[c.id] || 1), 0);
 
@@ -113,9 +108,7 @@ const Analytics = {
       .sort((a, b) => b.score - a.score);
   },
 
-  /* ── Пояснення рішення ───────────────────────────────────
-     Генерує текстове обґрунтування для топ-1 альтернативи
-  ──────────────────────────────────────────────────────────── */
+  /* Генерує текстове обґрунтування для топ-1 альтернативи */
   explain(winner, rankings, crits, matrix, weights) {
     const totalW = crits.reduce((s, c) => s + (weights[c.id] || 1), 0);
     const topCrits = crits

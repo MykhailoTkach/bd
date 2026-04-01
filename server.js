@@ -14,12 +14,12 @@ const cors = require("cors");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// ── Middleware ──────────────────────────────────────────────
+//  Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.static("public"));
 
-// ── DB Pool ─────────────────────────────────────────────────
+//  DB Pool
 const pool = mysql.createPool({
   host: process.env.DB_HOST || "localhost",
   user: process.env.DB_USER || "dss_user",
@@ -29,7 +29,7 @@ const pool = mysql.createPool({
   connectionLimit: 10,
 });
 
-// ── Helpers ─────────────────────────────────────────────────
+//  Helpers
 const db = (sql, params = []) => pool.execute(sql, params);
 
 function send(res, data) {
@@ -39,7 +39,7 @@ function fail(res, msg, status = 400) {
   res.status(status).json({ success: false, error: msg });
 }
 
-// ── ALTERNATIVES ─────────────────────────────────────────────
+//  ALTERNATIVES
 
 // GET /api/alternatives
 app.get("/api/alternatives", async (req, res) => {
@@ -90,7 +90,7 @@ app.delete("/api/alternatives/:id", async (req, res) => {
   send(res, { id: Number(req.params.id) });
 });
 
-// ── CRITERIA ─────────────────────────────────────────────────
+//  CRITERIA
 
 app.get("/api/criteria", async (req, res) => {
   const [rows] = await db("SELECT * FROM criterion ORDER BY id");
@@ -143,7 +143,7 @@ app.delete("/api/criteria/:id", async (req, res) => {
   send(res, { id: Number(req.params.id) });
 });
 
-// ── EVALUATIONS ───────────────────────────────────────────────
+//  EVALUATIONS
 
 // GET /api/evaluations  → матриця (all)
 app.get("/api/evaluations", async (req, res) => {
@@ -201,12 +201,11 @@ app.put("/api/evaluations/bulk", async (req, res) => {
   }
 });
 
-// ── ANALYTICS SERVICE STUB ────────────────────────────────────
+//  ANALYTICS SERVICE STUB
 /**
  * AnalyticsService — заглушка аналітичного модуля.
  * У наступній ітерації тут буде реалізовано методи зваженого
- * суми, нормалізації та ранжування (наприклад, метод TOPSIS або SAW).
- */
+ * суми, нормалізації та ранжування (наприклад, метод TOPSIS або SAW). */
 class AnalyticsService {
   // TODO: обчислення зваженої оцінки кожної альтернативи
   computeScores(alternatives, criteria, evaluations, weights) {
@@ -244,7 +243,7 @@ app.get("/api/analytics/status", (_req, res) => {
   });
 });
 
-// ── Error handler ────────────────────────────────────────────
+//  Error handler
 app.use((err, _req, res, _next) => {
   console.error(err);
   res.status(500).json({ success: false, error: err.message });
